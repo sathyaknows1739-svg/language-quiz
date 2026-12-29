@@ -153,6 +153,8 @@ const spokenResult = document.getElementById("spoken-result");
 const summaryBox = document.getElementById("summary-box");
 const scoreCard = document.getElementById("score-card");
 const copyBtn = document.getElementById("copy-btn");
+const listenBtn = document.getElementById("listen-btn");
+const micBtn = document.getElementById("mic-btn");
 
 function getLevelName(score) {
   if (score >= 200) return "Local Pro";
@@ -169,18 +171,18 @@ function getTargetLevel() {
 }
 
 function updateStats() {
-  localStorage.setItem("lingo_xp", xp);
-  localStorage.setItem("lingo_streak", streak);
-  levelBadge.textContent = `Level: ${getLevelName(xp)} (${xp} XP)`;
-  streakBadge.textContent = `🔥 ${streak} Day${streak > 1 ? "s" : ""}`;
+  localStorage.setItem("lingo_xp", String(xp));
+  localStorage.setItem("lingo_streak", String(streak));
+  if (levelBadge) levelBadge.textContent = `Level: ${getLevelName(xp)} (${xp} XP)`;
+  if (streakBadge) streakBadge.textContent = `🔥 ${streak} Day${streak > 1 ? "s" : ""}`;
 }
 
 function pickNextQuestion() {
-  const pool = quizData[currentLang];
+  const pool = quizData[currentLang] || quizData.tamil;
   const targetLevel = getTargetLevel();
 
   const unseen = pool.filter((_, idx) => !askedIds.includes(idx));
-  const candidates = unseen.length ? unseen : pool;
+  const candidates = unseen.length ? unseen : pool.slice();
 
   candidates.sort(
     (a, b) => Math.abs(a.level - targetLevel) - Math.abs(b.level - targetLevel)
@@ -195,32 +197,34 @@ function pickNextQuestion() {
 function loadQuestion() {
   const q = pickNextQuestion();
 
-  summaryBox.classList.add("hidden");
-  qType.textContent = `${q.tag} · Lvl ${q.level}`;
-  qText.textContent = q.question;
-  hintText.textContent = q.hint;
-  feedback.textContent = "";
-  spokenResult.textContent = "";
-  nextBtn.classList.add("hidden");
-  optionsBox.innerHTML = "";
+  if (summaryBox) summaryBox.classList.add("hidden");
+  if (qType) qType.textContent = `${q.tag} · Lvl ${q.level}`;
+  if (qText) qText.textContent = q.question;
+  if (hintText) hintText.textContent = q.hint || "";
+  if (feedback) feedback.textContent = "";
+  if (spokenResult) spokenResult.textContent = "";
+  if (nextBtn) nextBtn.classList.add("hidden");
+  if (optionsBox) optionsBox.innerHTML = "";
 
   if (q.type === "mcq") {
-    speakBox.classList.add("hidden");
+    if (speakBox) speakBox.classList.add("hidden");
     q.options.forEach((opt, i) => {
       const btn = document.createElement("button");
       btn.className = "option-btn";
       btn.textContent = opt;
       btn.onclick = () => checkAnswer(i, q.answer, btn, q.tip);
-      optionsBox.appendChild(btn);
+      optionsBox?.appendChild(btn);
     });
   } else {
-    speakBox.classList.remove("hidden");
+    speakBox?.classList.remove("hidden");
   }
 }
 
 function checkAnswer(selected, correct, btn, tip) {
   const allBtns = document.querySelectorAll(".option-btn");
-  allBtns.forEach(b => (b.disabled = true));
+  allBtns.forEach((b) => {
+    b.disabled = true;
+  });
 
   if (selected === correct) {
     btn.classList.add("correct");
@@ -228,40 +232,41 @@ function checkAnswer(selected, correct, btn, tip) {
     rightStreak++;
     wrongStreak = 0;
     results.push("G");
-    feedback.textContent = `✅ Correct! +20 XP — ${tip}`;
+    if (feedback) feedback.textContent = `✅ Correct! +20 XP — ${tip}`;
   } else {
     btn.classList.add("wrong");
-    allBtns[correct].classList.add("correct");
+    if (allBtns[correct]) allBtns[correct].classList.add("correct");
     xp = Math.max(0, xp - 10);
     wrongStreak++;
     rightStreak = 0;
     results.push("R");
-    feedback.textContent = `❌ Not quite (-10 XP). ${tip}`;
+    if (feedback) feedback.textContent = `❌ Not quite (-10 XP). ${tip}`;
   }
   updateStats();
-  nextBtn.classList.remove("hidden");
+  nextBtn?.classList.remove("hidden");
 }
 
 function showSummary() {
-  optionsBox.innerHTML = "";
-  speakBox.classList.add("hidden");
-  nextBtn.classList.add("hidden");
-  hintText.textContent = "";
-  feedback.textContent = "";
-  qType.textContent = "Daily Recap";
-  qText.textContent = `${currentLang.toUpperCase()} — ${getLevelName(xp)}`;
+  if (optionsBox) optionsBox.innerHTML = "";
+  speakBox?.classList.add("hidden");
+  nextBtn?.classList.add("hidden");
+  if (hintText) hintText.textContent = "";
+  if (feedback) feedback.textContent = "";
+  if (qType) qType.textContent = "Daily Recap";
+  if (qText) qText.textContent = `${currentLang.toUpperCase()} — ${getLevelName(xp)}`;
 
   const tiles = results
-    .map(r => (r === "M" ? "🎤" : r === "G" ? "🟩" : "🟥"))
+    .map((r) => (r === "M" ? "🎤" : r === "G" ? "🟩" : "🟥"))
     .join(" ");
 
-  scoreCard.textContent = [
+  const cardText = [
     `🗣️ Daily Lingo — ${currentLang[0].toUpperCase() + currentLang.slice(1)}`,
     `Level: ${getLevelName(xp)} (${xp} XP) | 🔥 ${streak}d`,
     tiles
   ].join("\n");
 
-  summaryBox.classList.remove("hidden");
+  if (scoreCard) scoreCard.textContent = cardText;
+  summaryBox?.classList.remove("hidden");
 }
 
 function startDailyRun() {
@@ -273,67 +278,97 @@ function startDailyRun() {
 }
 
 // Text-to-Speech (Listen button)
-document.getElementById("listen-btn").onclick = () => {
-  const q = quizData[currentLang][qIndex];
-  const utter = new SpeechSynthesisUtterance(q.target);
-  utter.lang = langCodes[currentLang];
-  speechSynthesis.speak(utter);
-};
+if (listenBtn) {
+  listenBtn.onclick = () => {
+    const pool = quizData[currentLang] || quizData.tamil;
+    const q = pool[qIndex] || pool[0];
+    if (!q?.target || !("speechSynthesis" in window)) return;
+    const utter = new SpeechSynthesisUtterance(q.target);
+    utter.lang = langCodes[currentLang] || "en-US";
+    speechSynthesis.speak(utter);
+  };
+}
 
 // Speech Recognition (Mic button — works in Chrome/Edge)
-document.getElementById("mic-btn").onclick = () => {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    spokenResult.textContent = "Speech recognition works best in Google Chrome or Edge.";
-    return;
-  }
-  const q = quizData[currentLang][qIndex];
-  const rec = new SpeechRecognition();
-  rec.lang = langCodes[currentLang];
-  spokenResult.textContent = "🎙️ Listening...";
-
-  rec.onresult = (event) => {
-    const said = event.results[0][0].transcript.toLowerCase().trim();
-    spokenResult.textContent = `You said: "${said}"`;
-
-    if (q.accept.some(word => said.includes(word.toLowerCase()))) {
-      xp += 30;
-      rightStreak++;
-      wrongStreak = 0;
-      results.push("M");
-      feedback.textContent = "🎉 Awesome pronunciation! +30 XP";
-    } else {
-      wrongStreak++;
-      rightStreak = 0;
-      results.push("R");
-      feedback.textContent = "Almost! Try listening and speaking again.";
+if (micBtn) {
+  micBtn.onclick = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      if (spokenResult) {
+        spokenResult.textContent = "Speech recognition works best in Google Chrome or Edge.";
+      }
+      return;
     }
-    updateStats();
-    nextBtn.classList.remove("hidden");
+    const pool = quizData[currentLang] || quizData.tamil;
+    const q = pool[qIndex] || pool[0];
+    const rec = new SpeechRecognition();
+    rec.lang = langCodes[currentLang] || "en-US";
+    if (spokenResult) spokenResult.textContent = "🎙️ Listening...";
+
+    rec.onresult = (event) => {
+      const said = event.results[0][0].transcript.toLowerCase().trim();
+      if (spokenResult) spokenResult.textContent = `You said: "${said}"`;
+
+      const accepted = Array.isArray(q?.accept) ? q.accept : [];
+      if (accepted.some((word) => said.includes(word.toLowerCase()))) {
+        xp += 30;
+        rightStreak++;
+        wrongStreak = 0;
+        results.push("M");
+        if (feedback) feedback.textContent = "🎉 Awesome pronunciation! +30 XP";
+      } else {
+        wrongStreak++;
+        rightStreak = 0;
+        results.push("R");
+        if (feedback) feedback.textContent = "Almost! Try listening and speaking again.";
+      }
+      updateStats();
+      nextBtn?.classList.remove("hidden");
+    };
+
+    rec.onerror = () => {
+      if (spokenResult) spokenResult.textContent = "Mic error or permission denied.";
+    };
+
+    rec.start();
+  };
+}
+
+if (langSelect) {
+  langSelect.onchange = (e) => {
+    currentLang = e.target.value;
+    startDailyRun();
+  };
+}
+
+if (nextBtn) {
+  nextBtn.onclick = () => {
+    if (results.length >= DAILY_LENGTH) {
+      showSummary();
+    } else {
+      loadQuestion();
+    }
+  };
+}
+
+if (copyBtn) {
+  copyBtn.onclick = async () => {
+    const text = scoreCard?.textContent || "";
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied!";
+    } catch {
+      copyBtn.textContent = "Copy failed";
+    }
+    setTimeout(() => {
+      copyBtn.textContent = "Copy Score Card";
+    }, 1500);
   };
 
-  rec.start();
-};
 
-langSelect.onchange = (e) => {
-  currentLang = e.target.value;
-  startDailyRun();
-};
-
-nextBtn.onclick = () => {
-  if (results.length >= DAILY_LENGTH) {
-    showSummary();
-  } else {
-    loadQuestion();
-    
-  }
-};
-
-copyBtn.onclick = async () => {
-  await navigator.clipboard.writeText(scoreCard.textContent);
-  copyBtn.textContent = "Copied!";
-  setTimeout(() => (copyBtn.textContent = "Copy Score Card"), 1500);
-};
+// Initialize using the currently selected dropdown value
+if (langSelect && quizData[langSelect.value]) {
+  currentLang = langSelect.value;
 
 updateStats();
 startDailyRun();
