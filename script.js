@@ -253,3 +253,88 @@ nextBtn.onclick = () => {
 
 updateStats();
 loadQuestion();
+const DAILY_LENGTH = 5;
+let askedIds = [];
+let results = []; // "G" = MCQ right, "M" = Mic right, "R" = missed
+let rightStreak = 0;
+let wrongStreak = 0;
+
+const summaryBox = document.getElementById("summary-box");
+const scoreCard = document.getElementById("score-card");
+const copyBtn = document.getElementById("copy-btn");
+
+function getTargetLevel() {
+  let baseLevel = xp >= 200 ? 3 : xp >= 100 ? 2 : 1;
+  if (rightStreak >= 2) baseLevel += 1;
+  if (wrongStreak >= 2) baseLevel -= 1;
+  return Math.max(1, Math.min(3, baseLevel));
+}
+
+function pickNextQuestion() {
+  const pool = quizData[currentLang];
+  const targetLevel = getTargetLevel();
+
+  // Prefer unseen questions at or near the user's current level
+  const unseen = pool.filter((_, idx) => !askedIds.includes(idx));
+  const candidates = unseen.length ? unseen : pool;
+
+  candidates.sort(
+    (a, b) => Math.abs(a.level - targetLevel) - Math.abs(b.level - targetLevel)
+  );
+
+  const chosen = candidates[0];
+  qIndex = pool.indexOf(chosen);
+  askedIds.push(qIndex);
+  return chosen;
+}
+
+function showSummary() {
+  optionsBox.innerHTML = "";
+  speakBox.classList.add("hidden");
+  nextBtn.classList.add("hidden");
+  hintText.textContent = "";
+  qType.textContent = "Daily Recap";
+  qText.textContent = `${currentLang.toUpperCase()} — ${getLevelName(xp)}`;
+
+  const tiles = results
+    .map((r) => (r === "M" ? "🎤" : r === "G" ? "🟩" : "🟥"))
+    .join(" ");
+
+  scoreCard.textContent = [
+    `🗣️ Daily Lingo — ${currentLang[0].toUpperCase() + currentLang.slice(1)}`,
+    `Level: ${getLevelName(xp)} (${xp} XP) | 🔥 ${streak}d`,
+    tiles
+  ].join("\n");
+
+  summaryBox.classList.remove("hidden");
+}
+
+// Inside loadQuestion(), hide summaryBox at the start and use pickNextQuestion():
+function startDailyRun() {
+  askedIds = [];
+  results = [];
+  rightStreak = 0;
+  wrongStreak = 0;
+  summaryBox.classList.add("hidden");
+  loadQuestion();
+}
+
+// In checkAnswer():
+// - On correct: rightStreak++; wrongStreak = 0; results.push("G");
+// - On wrong:   wrongStreak++; rightStreak = 0; results.push("R");
+// In mic rec.onresult on match: rightStreak++; wrongStreak = 0; results.push("M");
+
+// In nextBtn.onclick:
+nextBtn.onclick = () => {
+  if (results.length >= DAILY_LENGTH) {
+    showSummary();
+  } else {
+    loadQuestion();
+  }
+};
+
+copyBtn.onclick = async () => {
+  await navigator.clipboard.writeText(scoreCard.textContent);
+  copyBtn.textContent = "Copied!";
+  setTimeout(() => (copyBtn.textContent = "Copy Score Card"), 1500);
+};
