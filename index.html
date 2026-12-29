@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Lingo Quiz & Speaking</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🗣️ Daily Lingo</h1>
+      <div class="stats">
+        <span id="streak-badge">🔥 0 Days</span>
+        <span id="level-badge">Level: Rookie (0 XP)</span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <label for="lang-select">Language:</label>
+      <select id="lang-select">
+        <option value="tamil">Tamil (தமிழ்)</option>
+        <option value="telugu">Telugu (తెలుగు)</option>
+        <option value="hindi">Hindi (हिन्दी)</option>
+        <option value="german">German (Deutsch)</option>
+        <option value="french">French (Français)</option>
+      </select>
+    </div>
+
+    <main id="quiz-card" class="card">
+      <div class="tag" id="question-type">Scenario Quiz</div>
+      <h2 id="question-text">Loading question...</h2>
+      <p id="hint-text" class="hint"></p>
+
+      <!-- Multiple choice options go here -->
+      <div id="options-box" class="options"></div>
+
+      <!-- Speaking challenge box -->
+      <div id="speak-box" class="speak-box hidden">
+        <button id="listen-btn" class="btn secondary">🔊 Listen</button>
+        <button id="mic-btn" class="btn primary">🎤 Speak Now</button>
+        <p id="spoken-result" class="hint"></p>
+      </div>
+
+      <p id="feedback" class="feedback"></p>
+      <button id="next-btn" class="btn next hidden">Next Question →</button>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
