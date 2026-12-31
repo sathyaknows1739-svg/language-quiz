@@ -364,11 +364,10 @@ if (copyBtn) {
       copyBtn.textContent = "Copy Score Card";
     }, 1500);
   };
-
-
+}
 // Initialize using the currently selected dropdown value
 if (langSelect && quizData[langSelect.value]) {
   currentLang = langSelect.value;
-
+}
 updateStats();
 startDailyRun();
