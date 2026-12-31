@@ -3,56 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Lingo Quiz & Speaking</title>
+  <title>Daily Lingo — Adaptive Language Quiz</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>🗣️ Daily Lingo</h1>
+  <main class="app">
+    <header class="topbar">
+      <h1 class="brand">🗣️ Daily Lingo</h1>
       <div class="stats">
-        <span id="streak-badge">🔥 0 Days</span>
-        <span id="level-badge">Level: Rookie (0 XP)</span>
+        <span id="streak-badge" class="badge">🔥 1 Day</span>
+        <span id="combo-badge" class="badge combo hidden">⚡ x1</span>
+        <span id="level-badge" class="badge">Level: Rookie (0 XP)</span>
       </div>
     </header>
 
-    <div class="controls">
-      <label for="lang-select">Language:</label>
-      <select id="lang-select">
+    <section class="controls">
+      <select id="lang-select" aria-label="Choose language">
         <option value="tamil">Tamil (தமிழ்)</option>
         <option value="telugu">Telugu (తెలుగు)</option>
         <option value="hindi">Hindi (हिन्दी)</option>
         <option value="german">German (Deutsch)</option>
         <option value="french">French (Français)</option>
       </select>
-    </div>
+      <div id="pips-box" class="pips" aria-label="Daily run progress"></div>
+    </section>
 
-    <main id="quiz-card" class="card">
-      <div class="tag" id="question-type">Scenario Quiz</div>
+    <section class="card">
+      <div id="question-type">SCENARIO QUIZ</div>
       <h2 id="question-text">Loading question...</h2>
-      <p id="hint-text" class="hint"></p>
+      <p id="hint-text"></p>
 
-      <!-- Multiple choice options go here -->
-      <div id="options-box" class="options"></div>
+      <div id="options-box" class="options-box"></div>
 
-      <!-- Speaking challenge box -->
-      <div id="speak-box" class="speak-box hidden">
-        <button id="listen-btn" class="btn secondary">🔊 Listen</button>
-        <button id="mic-btn" class="btn primary">🎤 Speak Now</button>
-        <p id="spoken-result" class="hint"></p>
+      <div id="speak-box" class="hidden">
+        <button id="listen-btn" type="button" class="action-btn">🔊 Listen</button>
+        <button id="mic-btn" type="button" class="action-btn">🎙️ Speak</button>
+        <p id="spoken-result"></p>
       </div>
 
-      <p id="feedback" class="feedback"></p>
-      <button id="next-btn" class="btn next hidden">Next Question →</button>
-    </main>
-  </div>
+      <p id="feedback"></p>
+      <button id="next-btn" type="button" class="hidden">Next Question</button>
+
+      <div id="summary-box" class="hidden">
+        <pre id="score-card"></pre>
+        <button id="copy-btn" type="button">Copy Score Card</button>
+        <button id="retry-btn" type="button" class="action-btn">Play Again</button>
+      </div>
+    </section>
+  </main>
 
   <script src="script.js"></script>
 </body>
 </html>
-<div id="summary-box" class="summary-box hidden">
-        <h3>Daily Quiz Complete!</h3>
-        <pre id="score-card" class="score-card"></pre>
-        <button id="copy-btn" class="btn primary">Copy Score Card</button>
-      </div>
-      
